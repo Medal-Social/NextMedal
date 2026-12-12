@@ -63,7 +63,12 @@ jobs:
     # Build needs real Sanity creds (next.config.ts redirects() and static
     # prerender call sanityFetch at build time). Environment-scoped secrets
     # live under "Staging" — the same environment the Cloudflare deploy uses.
-    environment: Staging
+    # `CI` holds only the three public Sanity build values. Pull request builds
+    # must not use `Staging`: that environment carries deploy credentials and
+    # only the `dev` branch may read it.
+    environment:
+      name: CI
+      deployment: false
     # Skip:
     # - Fork PRs (head.repo != github.repository) — secrets aren't exposed.
     # - Dependabot PRs (github.actor == 'dependabot[bot]') — GitHub treats
