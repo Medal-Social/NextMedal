@@ -8,24 +8,24 @@ Get NextMedal running in **5 minutes** with this step-by-step guide. Perfect for
 
 **NextMedal requires specific versions of Node.js and package manager:**
 
-### 1. Node.js 24 or Later (REQUIRED)
+### 1. Node.js 26 LTS (REQUIRED)
 
-**Why?** NextMedal uses Next.js 16 and React 19, which require Node 24+.
+**Why?** NextMedal targets Node 26 LTS. The exact version is pinned in `.nvmrc`, and `package.json` requires `>=26.13.0 <27`.
 
 **Check your version:**
 ```bash
 node --version
-# Should show v24.x.x or higher
+# Should show v26.x.x
 ```
 
-**Don't have Node 24+?** Install it:
+**Don't have Node 26?** Install it:
 - **Recommended:** Use [nvm](https://github.com/nvm-sh/nvm) (version manager)
   ```bash
   # Install nvm, then:
-  nvm install 24
-  nvm use 24
+  nvm install   # reads .nvmrc
+  nvm use
   ```
-- **Alternative:** Download from [nodejs.org](https://nodejs.org/) (choose "Current" version)
+- **Alternative:** Download from [nodejs.org](https://nodejs.org/) (choose the 26.x LTS version)
 
 ### 2. pnpm Package Manager (REQUIRED)
 
@@ -52,7 +52,7 @@ pnpm --version
 
 Before you begin, make sure you have:
 
-- ✅ **Node.js 24+** - `node --version` shows v24.x.x or higher
+- ✅ **Node.js 26 LTS** - `node --version` shows v26.x.x
 - ✅ **pnpm** - `pnpm --version` works
 - ✅ **Git** - [Download here](https://git-scm.com/) if needed
 - ✅ **A Sanity account** - Free tier works! [Sign up](https://www.sanity.io/)
@@ -237,7 +237,7 @@ Your site will be available at:
 
 ## Troubleshooting
 
-### "This project requires Node.js 24 or higher" error
+### "This project requires Node.js 26" error
 
 **Problem:** You're using an older version of Node.js
 
@@ -246,10 +246,10 @@ Your site will be available at:
 # Check your current version
 node --version
 
-# Install Node 24+ using nvm (recommended)
+# Install the Node version from .nvmrc using nvm (recommended)
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-nvm install 24
-nvm use 24
+nvm install   # reads .nvmrc
+nvm use
 
 # Verify
 node --version

@@ -45,9 +45,9 @@ const nodeVersion = process.versions.node;
 const majorVersion = Number.parseInt(nodeVersion.split('.')[0] || '0', 10);
 check(
   'Node.js Version',
-  majorVersion >= 24,
+  majorVersion >= 26,
   `Node.js ${nodeVersion} is installed`,
-  'Please upgrade to Node.js 24 or later. Visit https://nodejs.org/'
+  'Please upgrade to Node.js 26 LTS (see .nvmrc). Visit https://nodejs.org/'
 );
 
 // Check 2: .env.local exists
