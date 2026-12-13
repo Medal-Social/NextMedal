@@ -53,12 +53,12 @@ NextMedal is the ultimate choice for developers, agencies, and businesses who de
 ### Critical Requirements
 
 ⚠️ **This project requires:**
-- **Node.js 24 or later** (Next.js 16 + React 19 requirement)
+- **Node.js 26 LTS** (pinned in `.nvmrc`; `package.json` requires `>=26.13.0 <27`)
 - **pnpm package manager** (NOT npm or yarn)
 
 ```bash
 # Check your versions:
-node --version   # Should be v24.x.x or higher
+node --version   # Should be v26.x.x
 pnpm --version   # Should be 10.x.x or higher
 ```
 
@@ -191,15 +191,15 @@ NextMedal/
 
 ### Common Issues
 
-#### "This project requires Node.js 24 or higher"
+#### "This project requires Node.js 26"
 
-You're using an older Node version. Upgrade to Node 24+:
+You're using an unsupported Node version. Switch to the version in `.nvmrc` (Node 26 LTS):
 ```bash
 # Using nvm (recommended)
-nvm install 24
-nvm use 24
+nvm install   # reads .nvmrc
+nvm use
 
-# Or download from nodejs.org (choose "Current")
+# Or download Node 26 LTS from nodejs.org
 ```
 
 #### "This project requires pnpm" or similar error

@@ -1,5 +1,5 @@
 # --- Base image ---
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 
 # --- Dependencies stage ---
 FROM base AS deps
@@ -7,7 +7,9 @@ FROM base AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-# Install pnpm via corepack (keep in sync with packageManager in package.json)
+# Install pnpm via corepack (keep in sync with packageManager in package.json).
+# Node >= 25 no longer bundles corepack, so install a pinned version first.
+RUN npm install -g corepack@0.37.0
 RUN corepack enable && corepack prepare pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871 --activate
 
 # Copy only dependency files (pnpm-workspace.yaml holds overrides and allowBuilds)
@@ -27,7 +29,9 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 FROM base AS builder
 WORKDIR /app
 
-# Install pnpm via corepack (keep in sync with packageManager in package.json)
+# Install pnpm via corepack (keep in sync with packageManager in package.json).
+# Node >= 25 no longer bundles corepack, so install a pinned version first.
+RUN npm install -g corepack@0.37.0
 RUN corepack enable && corepack prepare pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871 --activate
 
 COPY --from=deps /app/node_modules ./node_modules
