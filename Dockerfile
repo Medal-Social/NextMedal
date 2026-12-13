@@ -7,11 +7,11 @@ FROM base AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-# Install pnpm via corepack
-RUN corepack enable && corepack prepare pnpm@10.32.1 --activate
+# Install pnpm via corepack (keep in sync with packageManager in package.json)
+RUN corepack enable && corepack prepare pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871 --activate
 
-# Copy only dependency files
-COPY pnpm-lock.yaml ./
+# Copy only dependency files (pnpm-workspace.yaml holds overrides and allowBuilds)
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # Fetch dependencies (cached)
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
@@ -27,8 +27,8 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 FROM base AS builder
 WORKDIR /app
 
-# Install pnpm via corepack
-RUN corepack enable && corepack prepare pnpm@10.32.1 --activate
+# Install pnpm via corepack (keep in sync with packageManager in package.json)
+RUN corepack enable && corepack prepare pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871 --activate
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
