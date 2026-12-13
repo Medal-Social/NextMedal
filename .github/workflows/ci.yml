@@ -25,16 +25,17 @@ jobs:
     steps:
       - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4
+      - name: Setup pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          run_install: false
+          node-version-file: false
+          install: false
+          cache: true
 
       - name: Setup Node
         uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4
         with:
           node-version: '24'
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -63,7 +64,12 @@ jobs:
     # Build needs real Sanity creds (next.config.ts redirects() and static
     # prerender call sanityFetch at build time). Environment-scoped secrets
     # live under "Staging" — the same environment the Cloudflare deploy uses.
-    environment: Staging
+    # `CI` holds only the three public Sanity build values. Pull request builds
+    # must not use `Staging`: that environment carries deploy credentials and
+    # only the `dev` branch may read it.
+    environment:
+      name: CI
+      deployment: false
     # Skip:
     # - Fork PRs (head.repo != github.repository) — secrets aren't exposed.
     # - Dependabot PRs (github.actor == 'dependabot[bot]') — GitHub treats
@@ -89,16 +95,17 @@ jobs:
     steps:
       - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4
+      - name: Setup pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          run_install: false
+          node-version-file: false
+          install: false
+          cache: true
 
       - name: Setup Node
         uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4
         with:
           node-version: '24'
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
