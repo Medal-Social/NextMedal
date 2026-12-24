@@ -28,6 +28,21 @@ function withoutDataUris(contents) {
   return contents.replace(/(?:^|[^A-Za-z0-9])data:[^"'`\s)]*/g, ' ');
 }
 
+/**
+ * A `.cache` route entry holds binary responses (icons, share images) as bare
+ * base64, which can match the token pattern by chance. Its `body` is dropped
+ * here because the raw response is scanned as `.next/server/app/**\/*.body`.
+ */
+export function withoutRouteBody(contents) {
+  try {
+    const entry = JSON.parse(contents);
+    if (entry?.type !== 'route') return contents;
+    return JSON.stringify({ ...entry, body: undefined });
+  } catch {
+    return contents;
+  }
+}
+
 export function tokenValuesFromEnv(env) {
   const values = [];
   for (const [name, value] of Object.entries(env)) {
@@ -89,7 +104,8 @@ export function scanBundles({ cwd, env, directories = BUNDLE_DIRECTORIES }) {
   const findings = [];
   for (const target of targets) {
     for (const file of walkFiles(target.absolute, [], target.extensions)) {
-      const contents = readFileSync(file).toString('latin1');
+      const raw = readFileSync(file).toString('latin1');
+      const contents = file.endsWith('.cache') ? withoutRouteBody(raw) : raw;
       for (const hit of scanContents(contents, tokenValues)) {
         findings.push({ file: relative(cwd, file), ...hit });
       }

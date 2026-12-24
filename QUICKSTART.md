@@ -237,7 +237,7 @@ Your site will be available at:
 
 ## Step 8: Deploy
 
-Production and staging run on **Cloudflare Workers**. A push to `dev` deploys staging (`staging.nextmedal.com`); a push to `prod` deploys production (`nextmedal.com` and `www`). Both GitHub workflows stay off until the repository variable `CLOUDFLARE_DEPLOY_ENABLED` is `true`. The rest of the setup (Cloudflare token, account id, optional analytics) is in [docs/CLOUDFLARE.md](./docs/CLOUDFLARE.md).
+Production and staging run on **Cloudflare Workers**. A push to `dev` deploys staging (`staging.nextmedal.com`); a push to `prod` deploys production (`nextmedal.com` and `www`). Both GitHub workflows stay off until the repository variable `CLOUDFLARE_DEPLOY_ENABLED` is `true`. Both also fail before building unless `SANITY_API_READ_TOKEN` (the Viewer token from Step 3) is a secret on the GitHub **Staging** and **Prod** environments. The rest of the setup (Cloudflare token, account id, optional analytics) is in [docs/CLOUDFLARE.md](./docs/CLOUDFLARE.md).
 
 **Where to set `MEDAL_API_KEY` for a deploy.** Add it as a secret on the GitHub **Staging** and **Prod** environments (Settings → Secrets and variables → Actions → Environments). The workflows read `secrets.MEDAL_API_KEY` and **fail before building** when that secret is empty. A Worker without the key would answer every form with "We couldn't send your message right now". After the Worker deploys, the workflow uploads the same value with `wrangler secret put`. It stays a Worker secret, not a plaintext var.
 

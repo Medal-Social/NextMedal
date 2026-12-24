@@ -150,6 +150,23 @@ test('scans prerendered html, rsc, body and cache files and skips other files be
   }
 });
 
+test('ignores the encoded body of a cached route but scans the rest of the entry', () => {
+  const cwd = fixture();
+  try {
+    mkdirSync(join(cwd, '.open-next/cache'), { recursive: true });
+    const entry = { type: 'route', meta: {}, body: `iVBORw0KGgo/${sanityToken}` };
+    const file = join(cwd, '.open-next/cache/icon.png.cache');
+    writeFileSync(join(cwd, '.next/static/chunks/app.js'), 'published content only');
+    writeFileSync(file, JSON.stringify(entry));
+    assert.equal(scanBundles({ cwd, env: {} }).ok, true);
+
+    writeFileSync(file, JSON.stringify({ ...entry, meta: { headers: { x: sanityToken } } }));
+    assert.equal(scanBundles({ cwd, env: {} }).ok, false);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
 test('passes a clean client bundle and still requires .next/static', () => {
   const cwd = fixture();
   try {
