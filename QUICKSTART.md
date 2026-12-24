@@ -158,7 +158,7 @@ If you already have a Sanity project:
      ```bash
      SANITY_API_READ_TOKEN=your_token_here
      ```
-   Draft mode and visual editing read this token on the server (the draft-mode route and server actions). It is not passed to the browser. `pnpm dev` throws if it is missing. A production build can prerender published content without it, and the running server still needs it.
+   Draft mode and visual editing read this token on the server (the draft-mode route and server actions). It is not passed to the browser. `pnpm dev` throws if it is missing, and so does `pnpm preview`, which reads it from `.dev.vars`. A production build can prerender published content without it, and the running server still needs it.
 
 ---
 

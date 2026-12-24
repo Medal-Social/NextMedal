@@ -13,9 +13,10 @@ NEXT_PUBLIC_APP_ENV=development
 NEXT_PUBLIC_SANITY_PROJECT_ID=ekjn2yf6
 NEXT_PUBLIC_SANITY_DATASET=production
 NEXT_PUBLIC_SANITY_API_VERSION=2025-12-23
+# Required: server-only Viewer token. Pages that read Sanity throw without it.
+# Do not use a NEXT_PUBLIC_ name.
+SANITY_API_READ_TOKEN=
 # Optional — only needed for the features that consume them
-# Server-only Viewer token. Do not use a NEXT_PUBLIC_ name.
-# SANITY_API_READ_TOKEN=
 # NEXT_PUBLIC_UMAMI_SCRIPT_URL=
 # NEXT_PUBLIC_UMAMI_WEBSITE_ID=
 # MEDAL_API_KEY=
