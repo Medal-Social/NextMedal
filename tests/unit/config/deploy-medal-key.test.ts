@@ -48,7 +48,8 @@ const run = (script: string, env: Record<string, string>) =>
     env: { PATH: process.env.PATH ?? '', ...env } as unknown as NodeJS.ProcessEnv,
   });
 
-describe.each(workflows)('%s', (file) => {
+// Each case starts several shells, which can pass the 5s default on a busy machine.
+describe.each(workflows)('%s', { timeout: 30_000 }, (file) => {
   const source = read(file);
   const check = stepScript(source, 'Require MEDAL_API_KEY');
 
