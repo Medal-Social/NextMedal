@@ -12,6 +12,7 @@ NextMedal is a Next.js 16 + Sanity CMS website template built by Medal Social. I
 # Development
 pnpm dev                    # Start dev server with Turbopack (http://localhost:3000)
 pnpm build                  # Production build
+pnpm scan:client-tokens     # Fail if a Sanity token is in a public bundle or prerendered page
 pnpm start                  # Run production build
 
 # Code Quality
@@ -345,8 +346,7 @@ The article system is the primary content publishing mechanism, replacing the le
 - `article` - Main content document type (replaces legacy `blog`)
 - `article.category` - Category taxonomy (replaces `blog.category`)
 - `author` - Author profiles
-- `articlesFrontpage` - Frontpage module configuration
-- `latestArticles` - Reusable latest articles widget
+- `articles-frontpage` - Article list block ("Article list"). No editor fields; featured-first, filters, page size and the RSS link come from `blockDesign` in `src/components/blocks/modules/block-design.ts`
 
 **Routing:**
 - Article collection: `/[locale]/articles`
@@ -374,12 +374,14 @@ The article system is the primary content publishing mechanism, replacing the le
   - Run `npx tsx scripts/lint-sanity-schemas.ts` to check for missing names
 - GROQ variables: SCREAMING_SNAKE_CASE (e.g., `ARTICLE_QUERY`)
 - After schema changes: `npx sanity@latest schema extract`
+- **Page blocks**: The page field is **Page content** (`src/sanity/schemaTypes/fragments/modules.ts`). Editors add blocks from `INSERT_GROUPS` in `src/sanity/schemaTypes/page-blocks.ts` (`PAGE_BLOCK_NAMES` is derived from it). The page also accepts `DEVELOPER_BLOCK_NAMES` (the developer showcase), which the insert menu hides. A block in neither list is neither offered nor accepted. Also register the schema in `schemaTypes/index.ts` and add a case in `ModuleRenderer.tsx`. Design (layout, limits, filters, button looks, page-top background) lives in `src/components/blocks/modules/block-design.ts`, not in editor fields. Each block has at most five editor-visible fields (`FIELD_BUDGET_ALLOWLIST` is empty). List blocks such as `articles-frontpage` ("Article list") have none.
 
 **Data fetching:**
 - Use `sanityFetch` from `@/sanity/lib/live` (wraps Live Content API)
 - Revalidation is automatic via `<SanityLive>` component - no webhooks needed
 - Use GROQ projections - only fetch fields you need
 - Use `useCdn: false` only in draft/preview mode
+- The Viewer token is `SANITY_API_READ_TOKEN` in `src/sanity/lib/token.ts`. That module imports `server-only`. `defineLive` receives it as `serverToken` with `browserToken: false`. Draft mode and visual editing read it through the draft-mode route and server actions. Do not add a `NEXT_PUBLIC_` Sanity token: Next.js inlines that prefix into `/_next/static`. After a production build, `pnpm scan:client-tokens` fails if a Sanity token pattern (`sk` plus 100 characters) or a `*TOKEN` value is in `.next/static`, a Studio bundle, or a prerendered `.html`, `.rsc`, `.body` or `.cache` file under `.next/server/app` or `.open-next/cache`. `data:` URIs are skipped so inlined base64 does not match by chance.
 
 **Portable Text:**
 - Use Next.js `<Link>` for internal links in custom components
@@ -509,11 +511,11 @@ Required:
 NEXT_PUBLIC_SANITY_PROJECT_ID    # Sanity project ID
 NEXT_PUBLIC_SANITY_DATASET       # Sanity dataset (usually "production")
 NEXT_PUBLIC_BASE_URL             # Site base URL
+SANITY_API_READ_TOKEN            # Server-only Viewer token for draft mode and server reads. Never NEXT_PUBLIC_.
 ```
 
 Optional:
 ```
-NEXT_PUBLIC_SANITY_BROWSER_TOKEN # Sanity API token for live preview/draft mode (CLIENT-EXPOSED, MUST be read-only/Viewer permissions)
 NEXT_PUBLIC_UMAMI_SCRIPT_URL     # Umami analytics script URL
 NEXT_PUBLIC_IMAGE_PROXY_URL      # Custom image proxy (enables custom loader)
 ```
