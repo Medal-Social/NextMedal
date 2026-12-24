@@ -42,12 +42,14 @@ console.log('🔍 Validating NextMedal setup...\n');
 
 // Check 1: Node version
 const nodeVersion = process.versions.node;
-const majorVersion = Number.parseInt(nodeVersion.split('.')[0] || '0', 10);
+const [majorVersion = 0, minorVersion = 0] = nodeVersion
+  .split('.')
+  .map((part) => Number.parseInt(part, 10) || 0);
 check(
   'Node.js Version',
-  majorVersion >= 24,
+  majorVersion === 26 && minorVersion >= 13,
   `Node.js ${nodeVersion} is installed`,
-  'Please upgrade to Node.js 24 or later. Visit https://nodejs.org/'
+  `Node.js ${nodeVersion} is not supported. Use Node.js >=26.13.0 <27 (see .nvmrc). Visit https://nodejs.org/`
 );
 
 // Check 2: .env.local exists
