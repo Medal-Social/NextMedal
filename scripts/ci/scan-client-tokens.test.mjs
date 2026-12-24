@@ -117,7 +117,7 @@ test('ignores a Sanity-shaped run and a TOKEN value inside a data URI', () => {
   assert.deepEqual(scanContents(`metadata:${sanityToken}`, tokens), [{ kind: 'sanity-pattern' }]);
 });
 
-test('scans prerendered html and rsc files and skips other files beside them', () => {
+test('scans prerendered html, rsc, body and cache files and skips other files beside them', () => {
   const cwd = fixture();
   try {
     writeFileSync(join(cwd, '.next/static/chunks/app.js'), 'published content only');
@@ -128,13 +128,20 @@ test('scans prerendered html and rsc files and skips other files beside them', (
     mkdirSync(join(cwd, '.open-next/cache/pages'), { recursive: true });
     writeFileSync(join(cwd, '.open-next/cache/pages/index.html'), `html ${sanityToken}`);
     writeFileSync(join(cwd, '.open-next/cache/pages/data.json'), viewerToken);
+    writeFileSync(
+      join(cwd, '.open-next/cache/pages/post.cache'),
+      JSON.stringify({ type: 'app', html: `<p>${sanityToken}</p>` })
+    );
+    writeFileSync(join(cwd, '.next/server/app/en/feed.xml.body'), `feed ${sanityToken}`);
 
     const result = scanBundles({ cwd, env: { SANITY_API_READ_TOKEN: viewerToken } });
 
     assert.equal(result.ok, false);
     assert.deepEqual(result.findings.map((finding) => finding.file).sort(), [
+      '.next/server/app/en/feed.xml.body',
       '.next/server/app/en/page.rsc',
       '.open-next/cache/pages/index.html',
+      '.open-next/cache/pages/post.cache',
     ]);
     assert.equal(formatReport(result).includes(viewerToken), false);
     assert.equal(formatReport(result).includes(sanityToken), false);

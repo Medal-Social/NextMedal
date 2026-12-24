@@ -13,7 +13,8 @@ import { pathToFileURL } from 'node:url';
 export const SANITY_TOKEN_PATTERN = /(?<![A-Za-z0-9])sk[A-Za-z0-9]{100,}/;
 
 const MIN_TOKEN_VALUE_LENGTH = 8;
-const PRERENDER_EXTENSIONS = ['.html', '.rsc'];
+// `.body` is a prerendered route response. OpenNext wraps all of them in `.cache` files.
+const PRERENDER_EXTENSIONS = ['.html', '.rsc', '.body', '.cache'];
 
 export const BUNDLE_DIRECTORIES = [
   { relativePath: '.next/static', required: true },
